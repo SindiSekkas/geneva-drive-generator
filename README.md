@@ -29,7 +29,7 @@ Calculations*.
 
 ## Importing into Fusion 360
 
-1. Click **Export DXF** — downloads `geneva-drive.dxf`.
+1. Click **Download DXF** — saves `geneva-drive.dxf`.
 2. In Fusion: **Insert → Insert DXF** → select the file.
 3. The wheel and crank appear on separate layers, positioned at their real
    center distance.

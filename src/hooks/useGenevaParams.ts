@@ -11,7 +11,7 @@ export interface UiState {
 export const DEFAULT_STATE: UiState = {
   input: { mode: 'b', b: 55, n: 6, p: 4, t: 0.1 },
   showDimensions: true,
-  animate: false,
+  animate: true,
 };
 
 export type Action =

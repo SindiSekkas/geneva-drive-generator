@@ -1,164 +1,69 @@
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/jetbrains-mono/400.css";
-@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/eb-garamond/400.css";
+@import "@fontsource/eb-garamond/500.css";
+@import "@fontsource/eb-garamond/400-italic.css";
+/* Latin only: the full family ships ~120 Japanese subsets of @font-face. */
+@import "@fontsource/m-plus-rounded-1c/latin-400.css";
+@import "@fontsource/m-plus-rounded-1c/latin-500.css";
+@import "@fontsource/m-plus-rounded-1c/latin-700.css";
 @import "tailwindcss";
 
+/* "Night workshop": deep indigo night, warm lamp light where the work is,
+   cream paper for the numbers you touch. */
 @theme {
-  --color-bg: #0B0D10;
-  --color-bg-elev: #13161A;
-  --color-bg-elev-2: #181B20;
-  --color-border: #23272E;
-  --color-border-bright: #2F3640;
-  --color-fg: #E6E8EB;
-  --color-fg-muted: #8A9099;
-  --color-fg-subtle: #5A6068;
-  --color-accent: #5B8DEF;
-  --color-accent-fg: #FFFFFF;
-  --color-accent-dim: rgba(91, 141, 239, 0.25);
-  --color-warn: #E0B341;
-  --color-wheel: #5B8DEF;
-  --color-crank: #B0B6BD;
+  --color-night: #0F1530;
+  --color-rooftop: #0A0F24;
+  --color-dusk: #18204A;
+  --color-window: #121A3E;
+  --color-line: #26305E;
+  --color-lamp: #F2B45A;
+  --color-glow: #FFD58A;
+  --color-moon: #FFF3DC;
+  --color-paper: #F4EAD4;
+  --color-paper-edge: #D6C39C;
+  --color-ink: #2A2540;
+  --color-clay: #6B5D4B;
+  --color-mist: #C9CDE3;
+  --color-haze: #A9B0CF;
+  --color-warn-bg: #F9DCC0;
+  --color-warn-fg: #7A3410;
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
-
-  --ease-precision: cubic-bezier(0.2, 0, 0, 1);
-
-  --radius: 0.5rem;
+  --font-sans: "M PLUS Rounded 1c", ui-rounded, system-ui, sans-serif;
+  --font-serif: "EB Garamond", Georgia, serif;
 }
 
-html, body, #root { height: 100%; }
+html { scroll-behavior: smooth; }
 body {
-  background-color: var(--color-bg);
-  /* Faint engineering dot grid backdrop — 24px lattice at <3% opacity */
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(230, 232, 235, 0.025) 1px, transparent 0);
-  background-size: 24px 24px;
-  background-position: 0 0;
-  color: var(--color-fg);
+  background-color: var(--color-night);
+  color: #ECE5D3;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: "ss01", "cv11";
 }
 
-::selection {
-  background: var(--color-accent-dim);
-  color: var(--color-fg);
-}
+::selection { background: rgba(242, 180, 90, 0.35); }
 
-/* Page-load reveal — staggered fades. */
-@keyframes reveal {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.reveal {
-  animation: reveal 400ms var(--ease-precision) both;
-}
+:focus-visible { outline: 2px solid var(--color-glow); outline-offset: 3px; }
 
-/* Number-change crossfade — used on derived value rows. */
-@keyframes value-flash {
-  from { color: var(--color-accent); }
-  to   { color: var(--color-fg); }
-}
-.value-flash {
-  animation: value-flash 250ms var(--ease-precision);
-}
+/* Native slider, tinted like lamp-lit brass. */
+input[type="range"] { accent-color: #C47C26; cursor: pointer; }
 
-/* Slow-pulse for "READY" status dot. */
-@keyframes pulse-soft {
-  0%, 100% { opacity: 0.5; }
-  50%      { opacity: 1; }
-}
-.pulse-soft {
-  animation: pulse-soft 2.4s ease-in-out infinite;
-}
-
-/* Tooltip fade-in (use after a 100ms delay via CSS animation-delay). */
-@keyframes tip-in {
-  from { opacity: 0; transform: translate(-50%, -2px); }
-  to   { opacity: 1; transform: translate(-50%, 0); }
-}
-.tip-in {
-  animation: tip-in 140ms var(--ease-precision) 100ms both;
-}
-
-/* Subtle inset highlight on solid buttons (precision-instrument detail). */
-.btn-physical {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.30),
-    0 1px 0 rgba(0, 0, 0, 0.4);
-}
-.btn-physical:hover {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.30),
-    0 1px 0 rgba(0, 0, 0, 0.4),
-    0 0 0 3px var(--color-accent-dim);
-}
-
-/* Range slider — hairline track with custom thumb. */
-input[type="range"].slider-precision {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  height: 16px;
-  cursor: pointer;
-}
-input[type="range"].slider-precision::-webkit-slider-runnable-track {
-  height: 2px;
-  background: var(--color-border-bright);
-  border-radius: 9999px;
-}
-input[type="range"].slider-precision::-moz-range-track {
-  height: 2px;
-  background: var(--color-border-bright);
-  border-radius: 9999px;
-}
-input[type="range"].slider-precision::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: var(--color-accent);
-  border: 2px solid var(--color-bg);
-  margin-top: -6px;
-  transition: transform 150ms var(--ease-precision), box-shadow 150ms var(--ease-precision);
-  box-shadow: 0 0 0 0 var(--color-accent-dim);
-}
-input[type="range"].slider-precision::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: var(--color-accent);
-  border: 2px solid var(--color-bg);
-  transition: transform 150ms var(--ease-precision), box-shadow 150ms var(--ease-precision);
-}
-input[type="range"].slider-precision:hover::-webkit-slider-thumb {
-  transform: scale(1.15);
-  box-shadow: 0 0 0 4px var(--color-accent-dim);
-}
-input[type="range"].slider-precision:active::-webkit-slider-thumb,
-input[type="range"].slider-precision:focus-visible::-webkit-slider-thumb {
-  transform: scale(1.2);
-  box-shadow: 0 0 0 5px var(--color-accent-dim);
-}
-input[type="range"].slider-precision:focus-visible {
-  outline: none;
-}
-
-/* Number input chrome — remove browser spinner for cleaner look. */
 input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-input[type="number"] {
-  -moz-appearance: textfield;
-}
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; }
 
-/* Hide scrollbar on horizontal containers if any. */
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { scrollbar-width: none; }
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+.twinkle { animation: twinkle 5s ease-in-out infinite; }
+
+/* Derived values glow briefly when they change. */
+@keyframes value-flash {
+  from { color: #C47C26; }
+  to { color: var(--color-ink); }
+}
+.value-flash { animation: value-flash 400ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .twinkle, .value-flash { animation: none; }
+}

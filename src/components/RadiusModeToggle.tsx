@@ -23,31 +23,20 @@ function Btn({ value, label, active, onChange }: BtnProps) {
       onClick={() => onChange(value)}
       aria-pressed={active}
       className={cn(
-        'relative flex-1 rounded-[5px] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em]',
-        'transition-all duration-150',
-        active
-          ? 'bg-bg text-fg shadow-[inset_0_0_0_1px_var(--color-border-bright),0_1px_0_rgba(0,0,0,0.4)]'
-          : 'text-fg-subtle hover:text-fg-muted'
+        'min-h-11 flex-1 rounded-full px-3 text-sm transition-colors focus-visible:outline-[#C47C26]',
+        active ? 'bg-ink text-paper' : 'text-[#5B4F42] hover:text-ink'
       )}
     >
-      <span className="flex items-center justify-center gap-2">
-        <span
-          className={cn(
-            'size-1 rounded-full transition-colors',
-            active ? 'bg-accent' : 'bg-fg-subtle/40'
-          )}
-        />
-        {label}
-      </span>
+      {label}
     </button>
   );
 }
 
 export function RadiusModeToggle({ mode, onChange }: Props) {
   return (
-    <div className="flex gap-1 rounded-md border border-border bg-bg-elev-2 p-1">
-      <Btn value="a" label="a · crank radius" active={mode === 'a'} onChange={onChange} />
-      <Btn value="b" label="b · wheel radius" active={mode === 'b'} onChange={onChange} />
+    <div role="group" aria-label="Which radius you set" className="flex rounded-full bg-[#E7D9BB] p-1">
+      <Btn value="a" label="crank radius a" active={mode === 'a'} onChange={onChange} />
+      <Btn value="b" label="wheel radius b" active={mode === 'b'} onChange={onChange} />
     </div>
   );
 }
