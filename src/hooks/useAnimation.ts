@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { GenevaParams } from '../geneva/params';
 
 /**
- * Returns {driveAngleDeg, wheelAngleDeg} updated each animation frame.
+ * Returns {driveAngleDeg, wheelAngleDeg, engaged, position} updated each
+ * animation frame. position is the wheel's slot, 1..n, counted from the
+ * drive's full turns.
  *
  * Note: when `enabled` is false the drive freezes, but wheelAngleDeg is still
  * derived from the current driveAngleDeg so a paused frame stays valid.
@@ -20,7 +22,8 @@ export function useAnimation(params: GenevaParams, enabled: boolean) {
     const tick = (t: number) => {
       const dt = lastTimeRef.current === 0 ? 0 : (t - lastTimeRef.current) / 1000;
       lastTimeRef.current = t;
-      setDriveAngleDeg((prev) => (prev + 60 * dt) % 360);
+      // Unbounded on purpose: full turns count the wheel's position.
+      setDriveAngleDeg((prev) => prev + 60 * dt);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -49,5 +52,16 @@ export function useAnimation(params: GenevaParams, enabled: boolean) {
     wheelAngleDeg = 180 / params.n;
   }
 
-  return { driveAngleDeg, wheelAngleDeg };
+  // The pin is inside the wheel for (180 - 360/n)° of each turn, starting at
+  // drive 0, so the wheel reaches its next slot as the pin leaves.
+  const motionDeg = 180 - 360 / params.n;
+  const steps = Math.floor((driveAngleDeg + 360 - motionDeg) / 360);
+  const position = (((steps % params.n) + params.n) % params.n) + 1;
+
+  return {
+    driveAngleDeg: driveAngleDeg % 360,
+    wheelAngleDeg,
+    engaged: distFromWheelCenter <= params.b,
+    position,
+  };
 }

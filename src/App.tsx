@@ -1,117 +1,95 @@
 import { useEffect } from 'react';
 import { Header } from './components/Header';
+import { Hero, Cat } from './components/Hero';
 import { ParameterPanel } from './components/ParameterPanel';
 import { DerivedValuesCard } from './components/DerivedValuesCard';
 import { Preview } from './components/Preview';
 import { PreviewControls } from './components/PreviewControls';
 import { ExportBar } from './components/ExportBar';
+import { About } from './components/About';
 import { useGenevaParams } from './hooks/useGenevaParams';
 import { useUrlState, parseUrl } from './hooks/useUrlState';
 import { useAnimation } from './hooks/useAnimation';
 
-function CornerTicks() {
-  const base =
-    'absolute size-3 border-fg-subtle/60 pointer-events-none';
-  return (
-    <>
-      <span className={`${base} left-2 top-2 border-l border-t`} />
-      <span className={`${base} right-2 top-2 border-r border-t`} />
-      <span className={`${base} bottom-2 left-2 border-l border-b`} />
-      <span className={`${base} bottom-2 right-2 border-r border-b`} />
-    </>
-  );
-}
-
 export default function App() {
   const { state, dispatch, params } = useGenevaParams();
-  const { driveAngleDeg, wheelAngleDeg } = useAnimation(params, state.animate);
+  const { driveAngleDeg, wheelAngleDeg, engaged, position } = useAnimation(params, state.animate);
 
   useEffect(() => {
     const fromUrl = parseUrl(window.location.search);
-    if (fromUrl?.input) {
-      dispatch({
-        type: 'replaceAll',
-        state: { ...state, ...fromUrl } as typeof state,
-      });
+    // The wheel turns on its own unless the visitor asked for less motion.
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    if (fromUrl?.input || calm) {
+      const next = { ...state, ...fromUrl } as typeof state;
+      dispatch({ type: 'replaceAll', state: { ...next, animate: next.animate && !calm } });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useUrlState(state);
 
-  const radiusLabel = state.input.mode === 'b' ? 'b' : 'a';
-  const radiusValue = state.input.mode === 'b' ? params.b : params.a;
-
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-hidden">
       <Header />
+      <Hero params={params} wheelAngleDeg={wheelAngleDeg} />
 
-      <main className="mx-auto grid max-w-[1200px] grid-cols-1 gap-8 px-6 py-10 lg:grid-cols-[420px_1fr]">
-        <div className="flex flex-col gap-6 reveal" style={{ animationDelay: '40ms' }}>
-          <ParameterPanel
-            state={state}
-            derivedA={params.a}
-            derivedB={params.b}
-            dispatch={dispatch}
-          />
-          <DerivedValuesCard params={params} />
-        </div>
+      <section id="bench" className="bg-rooftop px-5 pb-[88px] pt-14 sm:px-8">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-6">
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <h2 className="font-serif text-[44px] font-normal leading-tight text-moon">The bench</h2>
+            <p className="text-[15px] text-haze">
+              Millimetres throughout. The address bar keeps your numbers, so a link brings them back.
+            </p>
+          </div>
 
-        <div className="flex flex-col gap-4 reveal" style={{ animationDelay: '120ms' }}>
-          <div className="relative overflow-hidden rounded-lg border border-border bg-bg-elev">
-            <CornerTicks />
-            <div className="flex items-center justify-between border-b border-border bg-bg-elev-2/60 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-fg-subtle">
-              <span className="flex items-center gap-2">
-                <span className="size-1.5 rounded-full bg-accent pulse-soft" />
-                Live Preview
-              </span>
-              <span>VIEW · TOP · 1:1</span>
-            </div>
+          <div className="flex flex-wrap items-stretch gap-6">
+            <ParameterPanel
+              state={state}
+              derivedA={params.a}
+              derivedB={params.b}
+              warnings={params.warnings}
+              dispatch={dispatch}
+            />
 
-            <div className="aspect-[4/3] w-full">
-              <Preview
-                params={params}
-                showDimensions={state.showDimensions}
-                driveAngleDeg={driveAngleDeg}
-                wheelAngleDeg={wheelAngleDeg}
-              />
-            </div>
-
-            {/* Compact glyph format so the status line never wraps on mobile. */}
-            <div className="flex items-center justify-between gap-3 border-t border-border bg-bg-elev-2/60 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em]">
-              <span className="min-w-0 truncate text-fg-subtle">
-                <span className="text-fg-muted">n</span>=<span className="tabular-nums text-fg-muted">{state.input.n}</span>
-                <span className="mx-1.5 text-border-bright">·</span>
-                <span className="text-fg-muted">{radiusLabel}</span>=<span className="tabular-nums text-fg-muted">{radiusValue.toFixed(1)}</span>
-                <span className="mx-1.5 text-border-bright">·</span>
-                <span className="text-fg-muted">c</span>=<span className="tabular-nums text-fg-muted">{params.c.toFixed(2)}</span>
-                <span className="ml-1 text-fg-subtle/70">mm</span>
-              </span>
-              <span className="shrink-0 text-fg-subtle">
-                {params.warnings.length > 0 ? (
-                  <span className="text-warn">⚠ {params.warnings.length}</span>
-                ) : (
-                  <span>● READY</span>
-                )}
-              </span>
+            <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-3 rounded-[22px] border border-line bg-window px-5 py-[18px]">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
+                <span className="font-serif text-[21px] italic text-moon">seen from above</span>
+                <span className="text-sm text-haze">
+                  position {position} of {params.n} · {engaged ? 'turning' : 'resting'}
+                </span>
+              </div>
+              <div className="h-[clamp(260px,62vw,470px)]">
+                <Preview
+                  params={params}
+                  showDimensions={state.showDimensions}
+                  driveAngleDeg={driveAngleDeg}
+                  wheelAngleDeg={wheelAngleDeg}
+                />
+              </div>
+              <PreviewControls state={state} dispatch={dispatch} n={params.n} position={position} />
             </div>
           </div>
 
-          <PreviewControls state={state} dispatch={dispatch} />
-          <ExportBar params={params} />
+          <div className="flex flex-wrap items-stretch gap-6">
+            <DerivedValuesCard params={params} mode={state.input.mode} />
+            <ExportBar params={params} />
+          </div>
         </div>
-      </main>
+      </section>
 
-      <footer className="mx-auto max-w-[1200px] px-6 pb-10 pt-2 reveal" style={{ animationDelay: '200ms' }}>
-        <div className="border-t border-border pt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-fg-subtle">
-          <a
-            href="https://github.com/SindiSekkas"
-            target="_blank"
-            rel="noreferrer"
-            className="text-fg-muted underline decoration-fg-subtle/40 underline-offset-4 hover:text-fg"
-          >
-            github.com/SindiSekkas
-          </a>
+      <About n={params.n} />
+
+      <footer className="relative border-t border-[#222B5C] px-5 pb-10 pt-7 sm:px-8">
+        <Cat color="#2A3466" className="absolute -top-[45px] right-[14%] h-[50px] w-[26px]" />
+        <div className="mx-auto flex max-w-[1200px] flex-wrap justify-between gap-x-6 gap-y-2.5 text-sm text-haze">
+          <span>
+            Made in the evenings by{' '}
+            <a className="text-glow hover:text-moon" href="https://github.com/SindiSekkas">SindiSekkas</a>.
+          </span>
+          <span>
+            MIT licence ·{' '}
+            <a className="text-glow hover:text-moon" href="https://github.com/SindiSekkas/geneva-drive-generator">source</a>
+          </span>
         </div>
       </footer>
     </div>

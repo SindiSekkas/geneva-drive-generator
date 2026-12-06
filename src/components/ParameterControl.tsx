@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
-import { cn } from '../lib/cn';
+import { useId, useState } from 'react';
 
 interface Props {
   label: string;
@@ -9,90 +8,56 @@ interface Props {
   min: number;
   max: number;
   step: number;
-  unit?: string;
+  /** Empty for unitless values like n. */
+  unit?: 'mm' | '';
   precision?: number;
-  /** How many tick marks to render under the slider (including endpoints). */
-  ticks?: number;
 }
 
 export function ParameterControl({
   label, symbol, value, onChange, min, max, step,
-  unit = 'mm', precision = 2, ticks = 5,
+  unit = 'mm', precision = 2,
 }: Props) {
+  const id = useId();
   const display = Number.isInteger(step) ? value.toString() : value.toFixed(precision);
 
-  // Local draft while typing. Decoupling the typed text from the canonical
-  // formatted value fixes the "can only type one digit" bug: without it,
-  // every keystroke re-formatted ("5" → "5.00"), pushing the cursor and
-  // eating subsequent input.
-  const [draft, setDraft] = useState(display);
-  const [focused, setFocused] = useState(false);
-
-  // Sync draft with the canonical value when it changes externally, but not
-  // while the user is actively editing.
-  useEffect(() => {
-    if (!focused) setDraft(display);
-  }, [display, focused]);
-
-  const tickValues = useMemo(
-    () => Array.from({ length: ticks }, (_, i) => min + (i * (max - min)) / (ticks - 1)),
-    [min, max, ticks]
-  );
+  // The typed text while the field has focus, null otherwise. Decoupling it
+  // from the formatted value fixes the "can only type one digit" bug: without
+  // it, every keystroke re-formatted ("5" → "5.00"), pushing the cursor and
+  // eating subsequent input. Out of focus the field shows the canonical value.
+  const [draft, setDraft] = useState<string | null>(null);
 
   return (
-    <div className="flex flex-col gap-2 py-1">
-      <div className="flex items-baseline justify-between">
-        <div className="flex items-baseline gap-2">
-          <span className="font-mono text-[15px] font-medium text-fg">{symbol}</span>
-          <span className="text-[13px] text-fg-muted">{label}</span>
-        </div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-fg-subtle">
-          {unit || '—'}
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-baseline gap-2.5">
+        <span aria-hidden className="w-[18px] font-serif text-[26px] italic leading-none">
+          {symbol}
         </span>
+        <label htmlFor={id} className="text-[15px]">
+          {label}
+        </label>
       </div>
-
-      <div className="flex items-center gap-3">
-        <div className="relative flex-1">
-          <input
-            type="range"
-            min={min} max={max} step={step}
-            value={value}
-            onChange={(e) => onChange(Number(e.target.value))}
-            className="slider-precision w-full"
-            aria-label={`${symbol} (${label})`}
-          />
-          <div className="pointer-events-none absolute left-[7px] right-[7px] top-[14px] flex justify-between">
-            {tickValues.map((_, i) => (
-              <span
-                key={i}
-                className={cn(
-                  'block w-px bg-border-bright',
-                  i === 0 || i === tickValues.length - 1 ? 'h-2' : 'h-1'
-                )}
-              />
-            ))}
-          </div>
-        </div>
+      <div className="flex items-center gap-3.5">
+        <input
+          id={id}
+          type="range"
+          min={min} max={max} step={step}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className="h-7 w-full min-w-0 focus-visible:outline-[#C47C26]"
+        />
         <input
           type="number"
           min={min} max={max} step={step}
-          value={draft}
-          onFocus={() => setFocused(true)}
-          onBlur={() => {
-            setFocused(false);
-            setDraft(display);
-          }}
+          value={draft ?? display}
+          aria-label={unit ? `${label}, millimetres` : label}
+          onFocus={() => setDraft(display)}
+          onBlur={() => setDraft(null)}
           onChange={(e) => {
             setDraft(e.target.value);
             const n = parseFloat(e.target.value);
             if (Number.isFinite(n)) onChange(n);
           }}
-          className={cn(
-            'w-[78px] rounded-md border border-border bg-bg-elev-2 px-2 py-1',
-            'font-mono text-[13px] tabular-nums text-fg',
-            'transition-shadow duration-150',
-            'focus:outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-dim)]'
-          )}
+          className="min-h-11 w-[92px] shrink-0 rounded-xl border border-paper-edge bg-[#FFFAF0] px-3 text-right text-[15px] tabular-nums text-ink focus-visible:outline-[#C47C26]"
         />
       </div>
     </div>

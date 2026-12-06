@@ -1,16 +1,30 @@
 import { useEffect, useRef } from 'react';
-import type { GenevaParams } from '../geneva/params';
+import type { GenevaParams, RadiusMode } from '../geneva/params';
 
-const ROWS: ReadonlyArray<{ key: keyof GenevaParams; label: string; formula: string }> = [
-  { key: 'c', label: 'center distance',    formula: 'c = b / cos(π/n)' },
-  { key: 's', label: 'slot center length', formula: 's = a + b − c' },
+interface RowDef { key: keyof GenevaParams; label: string; formula: string }
+
+const ROWS: ReadonlyArray<RowDef> = [
+  { key: 's', label: 'slot centre length', formula: 's = a + b − c' },
   { key: 'w', label: 'slot width',         formula: 'w = p + t' },
   { key: 'y', label: 'stop arc radius',    formula: 'y = a − 1.5·p' },
   { key: 'z', label: 'stop disc radius',   formula: 'z = y − t' },
   { key: 'v', label: 'clearance arc',      formula: 'v = b·z / a' },
 ];
 
-/** A single derived-value row. Flashes the value briefly when it changes. */
+/** The radius you didn't set, and the centre distance, depend on the mode. */
+function leadingRows(mode: RadiusMode): RowDef[] {
+  return mode === 'b'
+    ? [
+        { key: 'a', label: 'crank radius',    formula: 'a = √(c² − b²)' },
+        { key: 'c', label: 'centre distance', formula: 'c = b / cos(π/n)' },
+      ]
+    : [
+        { key: 'b', label: 'wheel radius',    formula: 'b = √(c² − a²)' },
+        { key: 'c', label: 'centre distance', formula: 'c = a / sin(π/n)' },
+      ];
+}
+
+/** A single derived-value row. Glows briefly when the value changes. */
 function Row({ k, label, formula, value }: { k: string; label: string; formula: string; value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const prev = useRef(value);
@@ -26,55 +40,27 @@ function Row({ k, label, formula, value }: { k: string; label: string; formula: 
   }, [value]);
 
   return (
-    <div className="grid grid-cols-[20px_1fr_auto] items-baseline gap-3 py-2.5">
-      <span className="font-mono text-[14px] font-medium text-fg">{k}</span>
-      <span className="text-[13px] text-fg-muted">{label}</span>
-      <span ref={ref} className="font-mono text-[13px] tabular-nums text-fg">
-        {value.toFixed(4)}
-        <span className="ml-1.5 text-[10px] uppercase tracking-[0.16em] text-fg-subtle">mm</span>
-      </span>
-      <span className="col-span-3 ml-[32px] -mt-1 font-mono text-[10px] tracking-tight text-fg-subtle">
-        {formula}
-      </span>
+    <div className="grid grid-cols-[26px_1fr_auto] items-baseline gap-x-2.5 border-b border-dashed border-paper-edge py-3">
+      <span className="font-serif text-2xl italic">{k}</span>
+      <span className="text-[15px]">{label}</span>
+      <span ref={ref} className="text-base font-medium tabular-nums">{value.toFixed(2)}</span>
+      <span className="col-start-2 col-end-4 font-serif text-base italic text-clay">{formula}</span>
     </div>
   );
 }
 
-export function DerivedValuesCard({ params }: { params: GenevaParams }) {
+export function DerivedValuesCard({ params, mode }: { params: GenevaParams; mode: RadiusMode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-border bg-bg-elev p-6">
-      <div className="flex items-baseline justify-between border-b border-border pb-2">
-        <h2 className="font-mono text-[10px] uppercase tracking-[0.2em] text-fg-muted">
-          Derived
-        </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-fg-subtle">
-          OUTPUT
-        </span>
+    <section className="min-w-0 flex-[999_1_520px] rounded-[20px] bg-paper p-7 text-ink shadow-[0_0_0_1px_rgba(255,213,138,0.3)]">
+      <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 className="font-serif text-[30px] font-medium leading-tight">What follows from them</h3>
+        <span className="text-sm text-clay">in millimetres</span>
       </div>
-
-      <div className="flex flex-col divide-y divide-border/60">
-        {ROWS.map(({ key, label, formula }) => (
-          <Row
-            key={key}
-            k={key}
-            label={label}
-            formula={formula}
-            value={params[key] as number}
-          />
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-x-8">
+        {[...leadingRows(mode), ...ROWS].map(({ key, label, formula }) => (
+          <Row key={key} k={key} label={label} formula={formula} value={params[key] as number} />
         ))}
       </div>
-
-      {params.warnings.length > 0 && (
-        <div className="mt-2 flex flex-col gap-1 rounded-md border border-warn/30 bg-warn/[0.06] p-3">
-          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-warn">
-            <span className="size-1.5 rounded-full bg-warn pulse-soft" />
-            Caution
-          </div>
-          {params.warnings.map((w, i) => (
-            <div key={i} className="text-[12px] leading-relaxed text-warn/90">{w}</div>
-          ))}
-        </div>
-      )}
     </section>
   );
 }

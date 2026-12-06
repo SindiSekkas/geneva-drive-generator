@@ -4,49 +4,44 @@ import { cn } from '../lib/cn';
 interface Props {
   state: UiState;
   dispatch: React.Dispatch<Action>;
+  n: number;
+  /** The wheel's current slot, 1..n. */
+  position: number;
 }
 
-function Toggle({
-  label, on, onClick,
-}: { label: string; on: boolean; onClick: () => void }) {
+export function PreviewControls({ state, dispatch, n, position }: Props) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={on}
-      className={cn(
-        'flex items-center gap-2 rounded-md border px-3 py-1.5',
-        'font-mono text-[10px] uppercase tracking-[0.16em]',
-        'transition-all duration-150',
-        on
-          ? 'border-accent/60 bg-accent/[0.08] text-accent shadow-[inset_0_0_0_1px_var(--color-accent-dim)]'
-          : 'border-border bg-bg-elev/40 text-fg-muted hover:border-border-bright hover:text-fg'
-      )}
-    >
-      <span
-        className={cn(
-          'size-1.5 rounded-full transition-colors',
-          on ? 'bg-accent' : 'bg-fg-subtle/50'
-        )}
-      />
-      {label}
-    </button>
-  );
-}
-
-export function PreviewControls({ state, dispatch }: Props) {
-  return (
-    <div className="flex items-center gap-2">
-      <Toggle
-        label="Animate"
-        on={state.animate}
-        onClick={() => dispatch({ type: 'toggleAnimate' })}
-      />
-      <Toggle
-        label="Dimensions"
-        on={state.showDimensions}
-        onClick={() => dispatch({ type: 'toggleDimensions' })}
-      />
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap gap-2.5">
+        <button
+          type="button"
+          aria-pressed={state.animate}
+          onClick={() => dispatch({ type: 'toggleAnimate' })}
+          className="min-h-11 rounded-full border border-glow/45 bg-lamp/12 px-5 text-[15px] text-glow hover:border-glow"
+        >
+          {state.animate ? 'Pause' : 'Turn it'}
+        </button>
+        <button
+          type="button"
+          aria-pressed={state.showDimensions}
+          onClick={() => dispatch({ type: 'toggleDimensions' })}
+          className="min-h-11 rounded-full border border-[#2F3A6C] px-5 text-[15px] text-mist hover:border-haze"
+        >
+          {state.showDimensions ? 'Hide measurements' : 'Show measurements'}
+        </button>
+      </div>
+      {/* One lamp per slot; the lit one is where the wheel rests. */}
+      <div aria-hidden className="flex max-w-[260px] flex-wrap gap-[7px]">
+        {Array.from({ length: Math.max(0, Math.round(n)) }, (_, i) => (
+          <span
+            key={i}
+            className={cn(
+              'size-[9px] rounded-full',
+              i + 1 === position ? 'bg-glow shadow-[0_0_10px_#FFD58A]' : 'bg-[#2B3670]'
+            )}
+          />
+        ))}
+      </div>
     </div>
   );
 }
