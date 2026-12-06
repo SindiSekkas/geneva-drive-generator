@@ -16,6 +16,7 @@ A [Geneva drive](https://en.wikipedia.org/wiki/Geneva_drive) turns a steady spin
 - **Four numbers in, the rest follows.** Positions, one radius, pin diameter and clearance; the centre distance, slots and stop arcs are worked out for you.
 - **Watch it turn.** A live top view with measurements: the pin drops into a slot, nudges the wheel on, and the stop disc holds it still.
 - **A DXF that drops into Fusion 360.** AutoCAD R12, millimetres, the wheel and the crank on separate layers at their working distance.
+- **Only drives you could build.** Push a slider too far and it stops at the last value that still gives a working drive, with a note saying why.
 - **Links keep your numbers.** The address bar holds the configuration, so sending the link sends the drive.
 
 <p align="center">
