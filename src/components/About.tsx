@@ -14,7 +14,7 @@ export function About({ n }: { n: number }) {
     <section className="px-5 pb-24 pt-[88px] sm:px-8">
       <div className="mx-auto flex max-w-[1200px] flex-wrap gap-x-[72px] gap-y-14">
         <div id="what" className="min-w-0 flex-[1_1_420px]">
-          <h2 className="mb-5 font-serif text-[44px] font-normal leading-tight text-moon">What is a Geneva drive?</h2>
+          <h2 className="mb-5 font-sans text-[38px] font-extrabold leading-tight tracking-[-0.01em] text-moon">What is a Geneva drive?</h2>
           <p className="mb-4 text-[17px] leading-[1.75] text-mist">
             It turns a steady spin into a step, a pause, a step. The pin on the crank drops into a
             slot, nudges the wheel one position on and slips out again; between steps the round
@@ -24,14 +24,14 @@ export function About({ n }: { n: number }) {
             You’ll find one in film projectors, indexing tables, watch movements and the machines
             that fill yogurt cups.
           </p>
-          <p className="rounded-2xl bg-dusk px-6 py-5 font-serif text-[22px] leading-[1.45] text-moon">
+          <p className="rounded-2xl bg-dusk px-6 py-5 text-[19px] font-bold leading-[1.55] text-moon">
             With your {n} slots, the wheel moves through <span className="text-glow">{motion}°</span>{' '}
             of each crank turn and rests for the other <span className="text-glow">{360 - motion}°</span>.
           </p>
         </div>
 
         <div id="fusion" className="min-w-0 flex-[1_1_420px]">
-          <h2 className="mb-5 font-serif text-[44px] font-normal leading-tight text-moon">Into Fusion 360</h2>
+          <h2 className="mb-5 font-sans text-[38px] font-extrabold leading-tight tracking-[-0.01em] text-moon">Into Fusion 360</h2>
           <ol className="flex flex-col gap-[18px]">
             {FUSION_STEPS.map((step, i) => (
               <li key={i} className="flex items-start gap-4">

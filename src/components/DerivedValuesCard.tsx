@@ -41,10 +41,10 @@ function Row({ k, label, formula, value }: { k: string; label: string; formula: 
 
   return (
     <div className="grid grid-cols-[26px_1fr_auto] items-baseline gap-x-2.5 border-b border-dashed border-paper-edge py-3">
-      <span className="font-serif text-2xl italic">{k}</span>
+      <span className="text-xl font-extrabold text-[#9A5B12]">{k}</span>
       <span className="text-[15px]">{label}</span>
       <span ref={ref} className="text-base font-medium tabular-nums">{value.toFixed(2)}</span>
-      <span className="col-start-2 col-end-4 font-serif text-base italic text-clay">{formula}</span>
+      <span className="col-start-2 col-end-4 text-sm text-clay">{formula}</span>
     </div>
   );
 }
@@ -53,7 +53,7 @@ export function DerivedValuesCard({ params, mode }: { params: GenevaParams; mode
   return (
     <section className="min-w-0 flex-[999_1_520px] rounded-[20px] bg-paper p-7 text-ink shadow-[0_0_0_1px_rgba(255,213,138,0.3)]">
       <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="font-serif text-[30px] font-medium leading-tight">What follows from them</h3>
+        <h3 className="text-[26px] font-extrabold leading-tight">What follows from them</h3>
         <span className="text-sm text-clay">in millimetres</span>
       </div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-x-8">

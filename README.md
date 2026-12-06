@@ -82,4 +82,4 @@ Calculations*. See [ATTRIBUTION.md](./ATTRIBUTION.md) and
 
 ## License
 
-MIT — see [LICENSE](./LICENSE). Fonts: EB Garamond and M PLUS Rounded 1c, SIL Open Font License.
+MIT — see [LICENSE](./LICENSE). Font: Nunito, SIL Open Font License.

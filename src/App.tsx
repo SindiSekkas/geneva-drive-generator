@@ -7,6 +7,7 @@ import { Preview } from './components/Preview';
 import { PreviewControls } from './components/PreviewControls';
 import { ExportBar } from './components/ExportBar';
 import { About } from './components/About';
+import { StatusNote } from './components/StatusNote';
 import { useGenevaParams } from './hooks/useGenevaParams';
 import { useUrlState, parseUrl } from './hooks/useUrlState';
 import { useAnimation } from './hooks/useAnimation';
@@ -36,7 +37,7 @@ export default function App() {
       <section id="bench" className="bg-rooftop px-5 pb-[88px] pt-14 sm:px-8">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-            <h2 className="font-serif text-[44px] font-normal leading-tight text-moon">The bench</h2>
+            <h2 className="font-sans text-[38px] font-extrabold leading-tight tracking-[-0.01em] text-moon">The bench</h2>
             <p className="text-[15px] text-haze">
               Millimetres throughout. The address bar keeps your numbers, so a link brings them back.
             </p>
@@ -47,24 +48,24 @@ export default function App() {
               state={state}
               derivedA={params.a}
               derivedB={params.b}
-              warnings={params.warnings}
               dispatch={dispatch}
             />
 
             <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-3 rounded-[22px] border border-line bg-window px-5 py-[18px]">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
-                <span className="font-serif text-[21px] italic text-moon">seen from above</span>
+                <span className="text-base font-bold text-moon">Seen from above</span>
                 <span className="text-sm text-haze">
                   position {position} of {params.n} · {engaged ? 'turning' : 'resting'}
                 </span>
               </div>
-              <div className="h-[clamp(260px,62vw,470px)]">
+              <div className="relative h-[clamp(260px,62vw,470px)]">
                 <Preview
                   params={params}
                   showDimensions={state.showDimensions}
                   driveAngleDeg={driveAngleDeg}
                   wheelAngleDeg={wheelAngleDeg}
                 />
+                <StatusNote warnings={params.warnings} stopped={state.stopped} />
               </div>
               <PreviewControls state={state} dispatch={dispatch} n={params.n} position={position} />
             </div>

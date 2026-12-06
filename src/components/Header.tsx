@@ -25,7 +25,7 @@ export function Header() {
     <header className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-5 sm:px-8">
       <a href="#top" className="flex items-center gap-3 text-moon no-underline">
         <WheelMark />
-        <span className="font-serif text-[23px] font-medium">Geneva Drive Generator</span>
+        <span className="text-xl font-extrabold tracking-[-0.01em]">Geneva Drive Generator</span>
       </a>
       <nav aria-label="Main" className="flex flex-wrap gap-x-6 text-[15px]">
         {NAV.map(({ href, label }) => (

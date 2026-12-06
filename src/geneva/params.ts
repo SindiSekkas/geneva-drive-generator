@@ -64,5 +64,21 @@ export function deriveParams(input: GenevaInput): GenevaParams {
   const z = y - t;
   const v = (b * z) / a;
 
+  // A drive you could actually cut also needs these. Each is plain geometry:
+  // - the stop disc must reach inside the wheel rim, or nothing holds the
+  //   wheel between steps (the rim is c − b from the crank centre);
+  // - two neighbouring slots' round ends (radius w/2, centred c − a from the
+  //   hub, 2π/n apart) must not run into each other;
+  // - the web between a slot and a stop arc, at the rim, is p − t/2 wide.
+  if (y > 0 && z <= c - b) {
+    warnings.push('The stop disc doesn’t reach the wheel, so nothing holds it between steps. Try a smaller pin or clearance, or a larger radius.');
+  }
+  if (w >= 2 * (c - a) * Math.sin(halfAngle)) {
+    warnings.push('The slots run into each other at the hub. Try a smaller pin or clearance, or a larger radius.');
+  }
+  if (t >= 2 * p) {
+    warnings.push('The clearance is wider than the pin can carry: the slots would cut into the stop arcs.');
+  }
+
   return { a, b, n, p, t, c, s, w, y, z, v, warnings };
 }

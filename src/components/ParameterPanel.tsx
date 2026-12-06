@@ -6,11 +6,10 @@ interface Props {
   state: UiState;
   derivedA: number;
   derivedB: number;
-  warnings: string[];
   dispatch: React.Dispatch<Action>;
 }
 
-export function ParameterPanel({ state, derivedA, derivedB, warnings, dispatch }: Props) {
+export function ParameterPanel({ state, derivedA, derivedB, dispatch }: Props) {
   const { input } = state;
   const radiusValue = input.mode === 'b' ? input.b : input.a;
   const radiusFallback = input.mode === 'b' ? derivedB : derivedA;
@@ -19,7 +18,7 @@ export function ParameterPanel({ state, derivedA, derivedB, warnings, dispatch }
   return (
     <section className="flex min-w-0 flex-[1_1_340px] flex-col gap-[22px] rounded-[20px] bg-paper p-7 text-ink shadow-[0_0_0_1px_rgba(255,213,138,0.3),0_24px_70px_rgba(242,180,90,0.13)]">
       <div>
-        <h3 className="font-serif text-[30px] font-medium leading-tight">Your numbers</h3>
+        <h3 className="text-[26px] font-extrabold leading-tight">Your numbers</h3>
         <p className="mt-1 text-sm text-clay">Slide or type. Everything else follows from these.</p>
       </div>
 
@@ -56,14 +55,6 @@ export function ParameterPanel({ state, derivedA, derivedB, warnings, dispatch }
         onChange={(v) => dispatch({ type: 'setT', value: v })}
         min={0} max={5} step={0.01} precision={3}
       />
-
-      {warnings.length > 0 && (
-        <div role="status" className="rounded-[14px] bg-warn-bg px-4 py-3.5 text-sm leading-relaxed text-warn-fg">
-          {warnings.map((w, i) => (
-            <p key={i}>{w}</p>
-          ))}
-        </div>
-      )}
     </section>
   );
 }

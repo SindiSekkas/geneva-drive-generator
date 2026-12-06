@@ -2,10 +2,14 @@ import { useReducer, useMemo } from 'react';
 import { deriveParams } from '../geneva/params';
 import type { GenevaInput, GenevaParams, RadiusMode } from '../geneva/params';
 
+type Field = 'a' | 'b' | 'n' | 'p' | 't';
+
 export interface UiState {
   input: GenevaInput;
   showDimensions: boolean;
   animate: boolean;
+  /** The input that last hit the edge of what can be built, if any. */
+  stopped?: Field | null;
 }
 
 export const DEFAULT_STATE: UiState = {
@@ -24,22 +28,48 @@ export type Action =
   | { type: 'toggleDimensions' }
   | { type: 'replaceAll'; state: UiState };
 
+const buildable = (input: GenevaInput) => deriveParams(input).warnings.length === 0;
+
+/**
+ * Moves one input from its current value toward `target` and stops at the
+ * last value that still gives a drive you could cut. Along any single input
+ * the buildable values form one interval, so bisection finds its edge.
+ * From a state that is already unbuildable (an old or hand-edited link),
+ * every change goes through, so the visitor can steer back.
+ */
+function settle(state: UiState, key: Field, target: number): UiState {
+  const at = (x: number) => ({ ...state.input, [key]: x }) as GenevaInput;
+  if (buildable(at(target)) || !buildable(state.input)) {
+    return { ...state, input: at(target), stopped: null };
+  }
+  let ok = (state.input as unknown as Record<Field, number>)[key];
+  let bad = target;
+  if (key === 'n') {
+    const step = Math.sign(bad - ok);
+    while (ok + step !== bad && buildable(at(ok + step))) ok += step;
+  } else {
+    for (let i = 0; i < 40; i++) {
+      const mid = (ok + bad) / 2;
+      if (buildable(at(mid))) ok = mid; else bad = mid;
+    }
+    // Round to what the field shows, on the buildable side of the edge.
+    const q = key === 't' ? 1000 : 100;
+    const shown = bad > ok ? Math.floor(ok * q) / q : Math.ceil(ok * q) / q;
+    if (buildable(at(shown))) ok = shown;
+  }
+  return { ...state, input: at(ok), stopped: key };
+}
+
 export function reducer(state: UiState, action: Action): UiState {
   switch (action.type) {
     case 'setN':
-      return { ...state, input: { ...state.input, n: action.value } };
+      return settle(state, 'n', action.value);
     case 'setRadius':
-      return {
-        ...state,
-        input: {
-          ...state.input,
-          [state.input.mode]: action.value,
-        } as GenevaInput,
-      };
+      return settle(state, state.input.mode, action.value);
     case 'setP':
-      return { ...state, input: { ...state.input, p: action.value } };
+      return settle(state, 'p', action.value);
     case 'setT':
-      return { ...state, input: { ...state.input, t: action.value } };
+      return settle(state, 't', action.value);
     case 'setMode': {
       // Carry the currently-derived value across so geometry doesn't snap.
       const derived = deriveParams(state.input);
@@ -47,7 +77,7 @@ export function reducer(state: UiState, action: Action): UiState {
         action.value === 'a'
           ? { mode: 'a', a: derived.a, n: state.input.n, p: state.input.p, t: state.input.t }
           : { mode: 'b', b: derived.b, n: state.input.n, p: state.input.p, t: state.input.t };
-      return { ...state, input: next };
+      return { ...state, input: next, stopped: null };
     }
     case 'toggleAnimate':
       return { ...state, animate: !state.animate };

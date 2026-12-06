@@ -128,8 +128,7 @@ export function Preview({
           // its parent — without this opt-out every glyph gets a halo.
           const labelStyle = {
             fontSize,
-            fontFamily: 'var(--font-serif)',
-            fontStyle: 'italic',
+            fontFamily: 'var(--font-sans)',
           };
           return (
             <g className="stroke-haze/80" strokeWidth={0.4} {...nonScalingStroke}>

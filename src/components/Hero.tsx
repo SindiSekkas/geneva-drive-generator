@@ -131,10 +131,10 @@ export function Hero({ params, wheelAngleDeg }: { params: GenevaParams; wheelAng
 
       <div className="relative mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-12 gap-y-2 px-5 pt-6 sm:px-8">
         <div className="min-w-0 flex-[1_1_480px] pb-4 pt-8">
-          <p className="mb-[18px] font-serif text-[21px] italic text-glow">
+          <p className="mb-[18px] text-lg font-bold text-glow">
             for evening projects at the workbench
           </p>
-          <h1 className="font-serif text-[clamp(44px,6.2vw,82px)] font-normal leading-[1.02] tracking-[-0.01em] text-moon [text-shadow:0_0_32px_rgba(255,196,110,0.35)]">
+          <h1 className="text-[clamp(40px,5.4vw,70px)] font-extrabold leading-[1.06] tracking-[-0.02em] text-moon [text-shadow:0_0_32px_rgba(255,196,110,0.35)]">
             A steady turn,
             <br />
             one quiet step

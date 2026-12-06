@@ -29,7 +29,7 @@ export function ParameterControl({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline gap-2.5">
-        <span aria-hidden className="w-[18px] font-serif text-[26px] italic leading-none">
+        <span aria-hidden className="w-[18px] text-xl font-extrabold leading-none text-[#9A5B12]">
           {symbol}
         </span>
         <label htmlFor={id} className="text-[15px]">

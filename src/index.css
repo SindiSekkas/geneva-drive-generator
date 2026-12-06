@@ -1,10 +1,7 @@
-@import "@fontsource/eb-garamond/400.css";
-@import "@fontsource/eb-garamond/500.css";
-@import "@fontsource/eb-garamond/400-italic.css";
-/* Latin only: the full family ships ~120 Japanese subsets of @font-face. */
-@import "@fontsource/m-plus-rounded-1c/latin-400.css";
-@import "@fontsource/m-plus-rounded-1c/latin-500.css";
-@import "@fontsource/m-plus-rounded-1c/latin-700.css";
+@import "@fontsource/nunito/latin-400.css";
+@import "@fontsource/nunito/latin-500.css";
+@import "@fontsource/nunito/latin-700.css";
+@import "@fontsource/nunito/latin-800.css";
 @import "tailwindcss";
 
 /* "Night workshop": deep indigo night, warm lamp light where the work is,
@@ -27,8 +24,10 @@
   --color-warn-bg: #F9DCC0;
   --color-warn-fg: #7A3410;
 
-  --font-sans: "M PLUS Rounded 1c", ui-rounded, system-ui, sans-serif;
-  --font-serif: "EB Garamond", Georgia, serif;
+  --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
+  /* Small print stays readable: text-sm is 15px here, not 14. */
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
 }
 
 html { scroll-behavior: smooth; }
@@ -63,7 +62,13 @@ input[type="number"] { -moz-appearance: textfield; }
 }
 .value-flash { animation: value-flash 400ms ease-out; }
 
+/* New words in the note under the inputs rise in after the box opens. */
+@keyframes note-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.note-in { animation: note-in 350ms ease-out 80ms backwards; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .twinkle, .value-flash { animation: none; }
+  .twinkle, .value-flash, .note-in { animation: none; }
 }
